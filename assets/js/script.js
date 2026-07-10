@@ -90,14 +90,39 @@
   /* ---- Contact form ---- */
   const form = document.querySelector("#contact-form");
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = form.querySelector(".btn");
       const success = form.querySelector(".form-success");
-      if (success) {
-        success.classList.add("show");
-        success.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      btn.disabled = true;
+      btn.textContent = "Envoi en cours...";
+
+      try {
+        const data = Object.fromEntries(new FormData(form));
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (!res.ok) throw new Error();
+
+        if (success) {
+          success.textContent = "Merci, votre demande a bien été envoyée. Notre équipe vous recontacte sous peu.";
+          success.classList.add("show");
+          success.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        form.reset();
+      } catch {
+        if (success) {
+          success.textContent = "Une erreur est survenue. Veuillez réessayer ou nous écrire directement à infos@int-ar.com.";
+          success.classList.add("show");
+        }
       }
-      form.reset();
+
+      btn.disabled = false;
+      btn.textContent = "Envoyer ma demande →";
     });
   }
 
